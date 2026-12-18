@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>규짱의 노트북 메모지 — Claude-Notion-Calendar-Mail 연동 생산관리 도구</title>
+<meta name="description" content="노션 티켓마다 Claude가 미리 계획을 세워 두고, 내 차례인 일만 보라불로 알려 줘요. Claude Code 플러그인.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="규짱의 노트북 메모지">
+<meta property="og:title" content="규짱의 노트북 메모지 — Claude-Notion-Calendar-Mail 연동 생산관리 도구">
+<meta property="og:description" content="노션 티켓마다 Claude가 미리 계획을 세워 두고, 내 차례인 일만 보라불로 알려 줘요.">
+<meta property="og:url" content="https://kyuwon-oneq.github.io/gyujjang-memo/">
+<meta property="og:image" content="https://kyuwon-oneq.github.io/gyujjang-memo/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="규짱의 노트북 메모지 — Claude-Notion-Calendar-Mail 연동 생산관리 도구">
+<meta name="twitter:description" content="노션 티켓마다 Claude가 미리 계획을 세워 두고, 내 차례인 일만 보라불로 알려 줘요.">
+<meta name="twitter:image" content="https://kyuwon-oneq.github.io/gyujjang-memo/og.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='6' fill='%23b87aff'/></svg>">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css">
+<style>
+  :root { --bg:#1c0c34; --bg2:#2a1150; --fg:#fff6ff; --dim:#b9a6dc; --line:#4a2c80; --purple:#b87aff; --lav:#ccacff; --pink:#ff96c8; }
+  * { box-sizing:border-box; margin:0; }
+  body { color:var(--fg); font-family:Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif; line-height:1.65; min-height:100vh;
+         background:linear-gradient(var(--bg) 0 30%, #241042 30% 60%, var(--bg2) 60%);
+         background-attachment:fixed; }
+  body::before { content:""; position:fixed; inset:0; pointer-events:none; opacity:.55;
+         background-image:radial-gradient(#d6c2ff 1px, transparent 1.5px); background-size:46px 46px; background-position:13px 7px; }
+  .pixel { font-family:"Galmuri11","Galmuri9",monospace; letter-spacing:0; }
+  main { position:relative; max-width:880px; margin:0 auto; padding:88px 24px 96px; }
+  .hero { width:100%; border-radius:6px; image-rendering:pixelated; display:block; border:4px solid #000; box-shadow:8px 8px 0 #0e0520; }
+  h1 { font-family:Pretendard,-apple-system,sans-serif; font-size:clamp(40px,7.5vw,68px); font-weight:800; letter-spacing:-.03em; margin:24px 0 10px; line-height:1.15; text-shadow:5px 5px 0 #12052a; }
+  .lede { font-size:clamp(19px,3vw,26px); font-weight:700; color:var(--lav); }
+  .lede b { color:var(--purple); font-weight:700; }
+  .sub { color:var(--dim); font-size:17px; margin-top:14px; max-width:600px; }
+  .cta { display:flex; gap:14px; flex-wrap:wrap; margin-top:30px; }
+  .btn { display:inline-flex; align-items:center; gap:10px; padding:14px 22px; font-size:16px; text-decoration:none;
+         border:3px solid #000; box-shadow:5px 5px 0 #0e0520; transition:transform .06s, box-shadow .06s; }
+  .btn:active { transform:translate(3px,3px); box-shadow:2px 2px 0 #0e0520; }
+  .btn.primary { background:var(--purple); color:#14081f; }
+  .btn.ghost { background:#2e1658; color:var(--fg); }
+  .meta { color:var(--dim); font-size:13px; margin-top:14px; }
+  section { margin-top:64px; }
+  h2 { font-size:22px; margin-bottom:18px; color:var(--lav); }
+  .lights { display:grid; gap:14px; }
+  .light, .feat { padding:18px 20px; background:#12062a; border:3px solid #000; box-shadow:5px 5px 0 #0e0520; }
+  .light { display:flex; gap:16px; align-items:flex-start; }
+  .l { width:14px; height:14px; flex:none; margin-top:5px; }
+  .l.on { background:var(--purple); box-shadow:0 0 0 3px #6a38c0, 0 0 18px 4px rgba(184,122,255,.7); }
+  .l.work { background:#77707f; }
+  .l.wait { border:3px solid #77707f; }
+  .light strong, .feat strong { display:block; font-size:16px; margin-bottom:2px; }
+  .light span, .feat span { color:var(--dim); font-size:15px; }
+  .feats { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; }
+  ol.steps { list-style:none; padding:0; counter-reset:s; display:grid; gap:14px; }
+  ol.steps li { counter-increment:s; display:grid; grid-template-columns:40px 1fr; gap:12px; align-items:start; }
+  ol.steps li::before { content:counter(s); font-family:"Galmuri11",monospace; width:32px; height:32px; background:var(--purple); color:#14081f;
+         border:3px solid #000; display:grid; place-items:center; font-size:15px; }
+  code { font-family:"Galmuri11",monospace; background:#12062a; border:2px solid #000; padding:2px 8px; font-size:14px; color:var(--pink); }
+  footer { margin-top:72px; color:#8a78ac; font-size:13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>규짱의 노트북 메모지</h1>
+  <p class="lede">Claude-Notion-Calendar-Mail 연동 생산관리 도구</p>
+  <p class="sub">노션 티켓이 생기면 Claude가 티켓마다 작업 세션을 열어 계획을 세워 둬요. 나는 화면 위 메모지에서 보라불만 끄면 돼요.</p>
+  <div class="cta">
+    <a class="btn primary pixel" href="./gyujjang-memo-0.1.0.zip" download>⬇ 설치 파일 받기</a>
+    <a class="btn ghost pixel" href="#install">설치 방법 보기</a>
+  </div>
+  <p class="meta pixel">Claude Code 플러그인 · macOS · 버전 0.1.0 · 시험 버전</p>
+
+  <section>
+    <h2 class="pixel">불은 세 가지뿐이에요</h2>
+    <div class="lights">
+      <div class="light"><i class="l on"></i><div><strong>보라불 — 내 차례</strong><span>Claude가 할 수 있는 건 다 해 뒀어요. 정할 것 2~3개에 답하면 나머지는 Claude가 진행해요.</span></div></div>
+      <div class="light"><i class="l work"></i><div><strong>회색 — Claude가 작업 중</strong><span>초안·리서치·정리를 하고 있어요. 신경 쓰지 않아도 돼요.</span></div></div>
+      <div class="light"><i class="l wait"></i><div><strong>회색 테두리 — 회신 기다리는 중</strong><span>누군가에게 넘겨 둔 일이에요. 다시 볼 날이 되면 보라불로 켜져요.</span></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="pixel">Claude가 알아서 하는 일</h2>
+    <div class="feats">
+      <div class="feat"><strong>🎟️ 새 티켓 감지</strong><span>20분마다 내 담당 새 티켓을 찾아 작업 세션을 열어요.</span></div>
+      <div class="feat"><strong>📥 연락 점검</strong><span>메일·슬랙에서 티켓 관련 연락을 찾아 티켓에 붙여요.</span></div>
+      <div class="feat"><strong>🌙 밤 리마인드</strong><span>방향 안 잡은 티켓과 기한 지난 티켓만 짧게 보여 줘요.</span></div>
+      <div class="feat"><strong>✉️ 보내기 전엔 꼭 물어봐요</strong><span>메일·메시지는 초안까지만 만들어요.</span></div>
+    </div>
+  </section>
+
+  <section id="install">
+    <h2 class="pixel">설치 (30분 정도)</h2>
+    <p class="sub" style="margin:0 0 18px">준비물: Claude 데스크톱 앱(Code 탭), 담당자·마감일·상태 필드가 있는 노션 티켓 DB, macOS 14 이상</p>
+    <ol class="steps">
+      <li><div>위에서 <strong>설치 파일</strong>을 받아 압축을 풀어요.</div></li>
+      <li><div>터미널에서 압축 푼 폴더로 가서 <code>zsh install.sh</code> 를 실행해요.</div></li>
+      <li><div>Claude 앱 설정에서 <strong>노션 커넥터</strong>를 연결해요. 슬랙·지메일은 선택이에요.</div></li>
+      <li><div>Claude 앱에서 새 세션을 열고 <code>/gyujjang-memo:setup</code> 을 입력해요. 물어보는 대로 답하면 메모지와 예약 작업까지 만들어져요.</div></li>
+    </ol>
+  </section>
+
+  <footer>규짱의 노트북 메모지는 Claude Code용 개인 제작 플러그인이에요. Anthropic의 공식 제품이 아니에요.</footer>
+</main>
+</body>
+</html>
